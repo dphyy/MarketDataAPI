@@ -5,3 +5,8 @@ requires-python = ">=3.11"
 dependencies = [
     "fastapi[standard]>=0.168.4",
 ]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.8",
+]
