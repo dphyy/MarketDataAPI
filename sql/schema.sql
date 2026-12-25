@@ -1,0 +1,15 @@
+CREATE TABLE exchanges(
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    exchange_code VARCHAR(10) NOT NULL UNIQUE,
+    exchange_name VARCHAR(100) NOT NULL UNIQUE,
+    country VARCHAR(5) NOT NULL
+);
+
+CREATE TABLE stocks (
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY key,
+    ticker VARCHAR(10) NOT NULL UNIQUE CHECK (ticker ~ '^[A-Z]+$'),
+    company_name VARCHAR(100) NOT NULL CHECK (TRIM(company_name) <> ''),
+    sector VARCHAR(50) NOT NULL CHECK (TRIM(sector) <> ''),
+    exchange_id INTEGER NOT NULL REFERENCES exchanges(id) ON DELETE RESTRICT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

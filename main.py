@@ -54,7 +54,7 @@ def normalise_sector(value: str) -> str:
 
 Sector = Annotated[
     str,
-    StringConstraints(min_length=1, max_length=50),
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=50),
     AfterValidator(normalise_sector),
 ]
 
