@@ -4,9 +4,12 @@ version = "0.1.0"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi[standard]>=0.168.4",
+    "psycopg[binary]>=3.3.11",
+    "python-dotenv>=1.2.4",
 ]
 
 [dependency-groups]
 dev = [
+    "mypy>=2.5.0",
     "ruff>=0.17.8",
 ]
