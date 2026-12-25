@@ -24,6 +24,7 @@ CREATE TABLE stock_prices (
     adjusted_close NUMERIC(18, 6) NOT NULL CHECK (adjusted_close > 0),
     volume BIGINT NOT NULL CHECK (volume >= 0),
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (stock_id, trading_date),
     FOREIGN KEY (stock_id) REFERENCES stocks(id) ON DELETE RESTRICT,
     CONSTRAINT chk_high_price_range CHECK (high_price >= GREATEST(open_price, close_price)),

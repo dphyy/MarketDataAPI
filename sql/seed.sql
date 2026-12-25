@@ -1,3 +1,5 @@
+BEGIN;
+
 INSERT INTO exchanges (exchange_code, exchange_name, country)
 VALUES
     ('NASDAQ', 'Nasdaq Stock Market', 'US'),
@@ -32,3 +34,5 @@ SELECT s.id, pd.trading_date, pd.open_price, pd.high_price, pd.low_price, pd.clo
 FROM price_data pd
 LEFT JOIN stocks s ON pd.ticker = s.ticker
 ON CONFLICT (stock_id, trading_date) DO NOTHING;
+
+COMMIT;
