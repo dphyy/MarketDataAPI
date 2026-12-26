@@ -51,8 +51,40 @@ financial analysis.
 
 ## Database Design
 
-```text
-exchanges ────< stocks ────< stock_prices
+```mermaid
+erDiagram
+    direction LR
+    exchanges ||--o{ stocks : lists
+    stocks ||--o{ stock_prices : has
+
+    exchanges {
+        INTEGER id PK
+        VARCHAR exchange_code UK
+        VARCHAR exchange_name UK
+        VARCHAR country
+    }
+
+    stocks {
+        INTEGER id PK
+        VARCHAR ticker UK
+        VARCHAR company_name
+        VARCHAR sector
+        INTEGER exchange_id FK
+        TIMESTAMPTZ created_at
+    }
+
+    stock_prices {
+        INTEGER stock_id PK, FK
+        DATE trading_date PK
+        NUMERIC open_price
+        NUMERIC high_price
+        NUMERIC low_price
+        NUMERIC close_price
+        NUMERIC adjusted_close
+        BIGINT volume
+        TIMESTAMPTZ created_at
+        TIMESTAMPTZ updated_at
+    }
 ```
 
 - **exchanges** — Exchange identifiers and market information.

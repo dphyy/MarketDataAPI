@@ -6,7 +6,7 @@ CREATE TABLE exchanges(
 );
 
 CREATE TABLE stocks (
-    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY key,
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     ticker VARCHAR(10) NOT NULL UNIQUE CHECK (ticker ~ '^[A-Z]+$'),
     company_name VARCHAR(100) NOT NULL CHECK (TRIM(company_name) <> ''),
     sector VARCHAR(50) NOT NULL CHECK (TRIM(sector) <> ''),
