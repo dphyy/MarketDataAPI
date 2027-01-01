@@ -1,8 +1,8 @@
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field, ConfigDict, AfterValidator, StringConstraints
 from enum import StrEnum
 from typing import Annotated
 
+from fastapi import FastAPI, HTTPException
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 
 app = FastAPI()
 
@@ -35,16 +35,15 @@ stocks = {
 }
 
 
-def validate_ticker(value: str) -> str:
-    if not value.isalpha():
-        raise ValueError("Ticker symbol must be alphabetic")
-    return value.upper()
-
-
 Ticker = Annotated[
     str,
-    StringConstraints(strip_whitespace=True, min_length=1, max_length=10),
-    AfterValidator(validate_ticker),
+    StringConstraints(
+        strip_whitespace=True,
+        min_length=1,
+        max_length=10,
+        pattern=r"^[a-zA-Z]+$",
+        to_upper=True,
+    ),
 ]
 
 
@@ -79,13 +78,20 @@ class Stock(StockInfo):
     ticker: Ticker
 
 
+class StockWriteResponse(BaseModel):
+    message: str
+    stock: StockInfo
+
+
 @app.get("/")
-async def read_root():
+async def read_root() -> dict[str, str]:
     return {"message": "Welcome to the Market Data API", "version": "1.0.0"}
 
 
-@app.get("/stocks")
-async def get_stocks(sector: Sector | None = None, exchange: Exchange | None = None):
+@app.get("/stocks", response_model=dict[str, StockInfo])
+async def get_stocks(
+    sector: Sector | None = None, exchange: Exchange | None = None
+) -> dict[str, dict[str, str]]:
     if sector is None and exchange is None:
         return stocks
     filtered_stocks = {}
@@ -99,7 +105,7 @@ async def get_stocks(sector: Sector | None = None, exchange: Exchange | None = N
 
 
 @app.get("/stocks/{ticker}")
-async def get_stock(ticker: Ticker, include_ticker: bool = False):
+async def get_stock(ticker: Ticker, include_ticker: bool = False) -> dict[str, str]:
     stock = stocks.get(ticker)
     if stock:
         if include_ticker:
@@ -110,24 +116,30 @@ async def get_stock(ticker: Ticker, include_ticker: bool = False):
 
 
 @app.post("/stocks", status_code=201)
-async def add_stock(stock: Stock):
+async def add_stock(stock: Stock) -> StockWriteResponse:
     ticker = stock.ticker
     if ticker in stocks:
         raise HTTPException(status_code=409, detail="Stock symbol already exists")
     stocks[ticker] = stock.model_dump(exclude={"ticker"})
-    return {"message": "Stock added successfully", "stock": stocks[ticker]}
+    return StockWriteResponse(
+        message="Stock added successfully",
+        stock=stock,
+    )
 
 
 @app.put("/stocks/{ticker}")
-async def update_stock(ticker: Ticker, stock: StockInfo):
+async def update_stock(ticker: Ticker, stock: StockInfo) -> StockWriteResponse:
     if ticker not in stocks:
         raise HTTPException(status_code=404, detail="Stock symbol not found")
     stocks[ticker] = stock.model_dump()
-    return {"message": "Stock updated successfully", "stock": stocks[ticker]}
+    return StockWriteResponse(
+        message="Stock updated successfully",
+        stock=stock,
+    )
 
 
 @app.delete("/stocks/{ticker}")
-async def delete_stock(ticker: Ticker):
+async def delete_stock(ticker: Ticker) -> dict[str, str]:
     if ticker not in stocks:
         raise HTTPException(status_code=404, detail="Stock symbol not found")
     del stocks[ticker]
