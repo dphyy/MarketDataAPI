@@ -80,7 +80,7 @@ class Stock(StockInfo):
 
 class StockWriteResponse(BaseModel):
     message: str
-    stock: StockInfo
+    stock: Stock
 
 
 @app.get("/")
@@ -134,7 +134,7 @@ async def update_stock(ticker: Ticker, stock: StockInfo) -> StockWriteResponse:
     stocks[ticker] = stock.model_dump()
     return StockWriteResponse(
         message="Stock updated successfully",
-        stock=stock,
+        stock=Stock(ticker=ticker, **stock.model_dump()),
     )
 
 
